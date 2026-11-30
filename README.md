@@ -84,5 +84,28 @@ Copy the overlay into a paxx12 `SnapmakerU1-Extended-Firmware` checkout and buil
 So far the overlay steps (patches, root files, scripts) were run on the `develop-258e4ac` image; a full run of
 `create_firmware.sh` has not been tested yet. No firmware image is distributed here.
 
+## How it started and how it developed
+<sub>Work by U1LAB on U1 touchscreen languages, oldest first. Dates and times in CET. "Emulator" means a simulated printer on a computer.</sub>
+
+| Date and time | Step |
+|---|---|
+| 21 Nov 2026, 21:19 | **Our first approach: substitution.** The language list is compiled into `gui`, so Polish takes the Turkish slot (the `tr-TR` files and the "Türkçe" label). A script does this in the user's own official firmware; no firmware is distributed. [Issue #917](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/issues/917) |
+| 21 Nov 2026, 23:06 | **The script:** [`polski.sh`](https://github.com/mdrv95dd6s-hub/snapmaker-u1-polish/blob/2b23844bc0a228c572d81b3b7a57f03b174606f0/polski.sh) ([repository](https://github.com/mdrv95dd6s-hub/snapmaker-u1-polish)). Time of the commit; the repository was published again with this commit on 30 Nov 2026 |
+| 23 Nov 2026, 21:17 | First web page for installing languages over SSH (in a development repository that is not public) |
+| 26 Nov 2026, 21:43 | **Public [web page, scripts and double-click files](https://github.com/u1lab/snapmaker-u1-languages)** for Mac and Windows (Windows files not tested on a real Windows). Language files are added over SSH to the system overlay; `gui` and the firmware are not changed |
+| 27 Nov 2026, 14:57 | Polish as an **additional** (10th) menu entry, the factory languages stay: real U1, installed over the network with a locally modified `gui` |
+| 27 Nov 2026, 17:57 | The same menu entry through a separate library, `gui` file not modified (emulator) |
+| 28 Nov 2026, 11:01 | Language files installed from a **USB stick** through Local Update (emulator) |
+| 28 Nov 2026, 17:53 | Build v1 with USB language files, then checked on a real U1 |
+| 28 Nov 2026, 22:50 | [Public repository for the USB version](https://github.com/u1lab/u1lab-usb-upgrade-language) |
+| 28 Nov 2026, 23:05 | [Pull request #931](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/pull/931) opened; managing languages **from the web page** announced |
+| 29 Nov 2026, 09:39 | Build v2: web page card (change, add, remove), language changes blocked during printing (emulator, then real U1) |
+| 29 Nov 2026, 16:07 | Screenshot and video of the web page added to the pull request |
+| 29 Nov 2026, 16:34 | Build v3: the card follows the screen language; mandatory translation check (emulator) |
+| 29 Nov 2026, 19:31 | Build v4: stricter translation check, clearer messages (emulator) |
+| 30 Nov 2026, 13:58 | Information added: language files survive firmware updates (real U1 v1 to v2; simulated v2 to v4) |
+
+<sub>Builds v1 to v4 are development builds and are not published; for a build the time is when it was built.</sub>
+
 ## Licence
 GPL-3.0-or-later (see `LICENSE`). (c) 2026 U1LAB
