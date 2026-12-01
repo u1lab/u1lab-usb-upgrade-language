@@ -1,5 +1,5 @@
---- a/systemUpgrade.sh	2026-11-28 16:04:02
-+++ b/systemUpgrade.sh	2026-11-28 16:04:02
+--- a/systemUpgrade.sh
++++ b/systemUpgrade.sh
 @@ -915,6 +915,24 @@
  			log_file_path=$(get_log_file_path $LOG_FILE_DIR $LOG_FILE_SUFFIX)
  			[ -f "$log_file_path" ] && rm -f "$log_file_path"
