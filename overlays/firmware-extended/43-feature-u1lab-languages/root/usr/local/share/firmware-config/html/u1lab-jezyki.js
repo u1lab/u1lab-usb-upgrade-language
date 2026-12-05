@@ -1,11 +1,11 @@
-// U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-// U1LAB: karta „Touchscreen Language” na stronie /firmware-config/. Korzysta z funkcji strony paxx.
+// U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+// U1LAB: the “Touchscreen Language” card on /firmware-config/. Uses functions of the paxx page.
 (() => {
     const LIMIT = 2;
     const WARN = 'The printer reboots to apply the change. Do not do this during a print: the reboot stops it.';
     let state = null, open = false, retry = null, watching = false;
 
-    const ADDED = 'u1lab-added';          // języki dodane przed chwilą: po przeładowaniu podpowiadam, co dalej
+    const ADDED = 'u1lab-added';          // just added languages: show a hint on what to do next after reload
     const justAdded = () => (sessionStorage.getItem(ADDED) || '').split(',').filter(Boolean);
     if (justAdded().length) open = true;
 
@@ -20,7 +20,7 @@
     const card = el('div');
     card.className = 'card';
     card.id = 'u1lab-card';
-    card.style.display = 'none';          // bez pustego paska, zanim przyjdą dane (load() pokazuje kartę)
+    card.style.display = 'none';          // no empty bar before the data arrives (load() shows the card)
     $('quick-actions-card').after(card);
 
     function label(code) {
@@ -28,7 +28,7 @@
         return hit ? hit[1] : code;
     }
 
-    // Po udanej operacji drukarka się restartuje: czekam na nowy identyfikator startu i przeładowuję stronę.
+    // After a successful action the printer restarts: wait for a new boot id and reload the page.
     async function reloadAfterReboot(oldBoot) {
         if (watching) return;
         watching = true;
@@ -40,7 +40,7 @@
                 const resp = await fetch('api/status', { headers: getAuthHeaders(), cache: 'no-store', signal: AbortSignal.timeout(8000) });
                 if (!resp.ok) continue;
                 if (JSON.parse((await resp.json()).u1lab_languages.items[0].value).boot !== oldBoot) return location.reload();
-            } catch (e) { /* drukarka jeszcze wstaje */ }
+            } catch (e) { /* printer still booting */ }
         }
         watching = false;
         setMessage('The printer has not come back yet. Reload the page manually.', 'var(--error)');
@@ -55,14 +55,14 @@
         printing: 'A print is in progress. Language changes are locked until it finishes.',
         unknown: 'The printer state cannot be checked. Language changes are locked.'
     };
-    const open_ = () => state.ready && !state.busy;     // wolno zmieniać: ekran wstał i nic się nie drukuje
+    const open_ = () => state.ready && !state.busy;     // changes allowed: screen is up and nothing is printing
 
     function refuse(title, text) {
         showActionModal(title, 'Not changed'); $('action-log').classList.add('visible');
         appendLog(`ERROR: ${text}`); setMessage('Not changed', 'var(--error)'); enableCloseButton();
     }
 
-    // Stan strony mógł się zestarzeć (druk ruszył po otwarciu): sprawdzam tuż przed pytaniem.
+    // The page state may be stale (a print started after opening): check right before asking.
     async function change(op, code) {
         await load();
         if (state.busy) return refuse('Touchscreen Language', LOCKS[state.busy]);
@@ -93,7 +93,7 @@
         });
     }
 
-    // Kody języków z pliku językowego; błąd, gdy to nie jest plik językowy (np. firmware).
+    // Language codes from a language file; error if it is not a language file (e.g. firmware).
     async function codesIn(file) {
         const bad = new Error('Wrong or damaged language file.');
         if (file.size > 9 << 20) throw bad;
@@ -105,7 +105,7 @@
         if (!head) throw bad;
         const packed = data.subarray(at + 82, at + 82 + Number(head[1]));
         const tar = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-            .catch(() => { throw bad; }));     // uszkodzone dane: bez surowego błędu przeglądarki
+            .catch(() => { throw bad; }));     // damaged data: no raw browser error
         for (let p = 0; p + 512 <= tar.length;) {
             const field = (a, n) => new TextDecoder().decode(tar.subarray(p + a, p + a + n)).replace(/\0.*$/s, '').trim();
             const name = field(0, 100), size = parseInt(field(124, 12), 8) || 0;
@@ -149,15 +149,15 @@
         });
     }
 
-    // Wiersz listy: kliknięcie ustawia język, dodane mają dodatkowo „✕” do usunięcia.
+    // List row: a click sets the language; added ones also have “✕” to remove.
     function row(code, name, added) {
         const used = code === state.current;
-        const off = added && state.failed;    // po błędzie dodane są wyłączone: nie można ich wybrać, usunąć tak
+        const off = added && state.failed;    // after a failure added ones are disabled: cannot be selected, can be removed
         const r = el('div', 'display:flex;align-items:center;gap:8px;padding:3px 10px;border-radius:4px;font-size:14px;line-height:22px;'
             + (used ? 'font-weight:700;color:var(--success);' : `color:${added ? 'var(--accent)' : 'var(--text)'};cursor:pointer;`));
         if (off) r.style.cssText += 'color:var(--muted);cursor:default;';
         r.dataset.code = code;
-        r.append(el('span', (added ? '' : 'flex:1;') + (off ? 'opacity:.45' : ''), (used ? '✓ ' : '') + name));   // przy dodanych ✕ tuż za nazwą
+        r.append(el('span', (added ? '' : 'flex:1;') + (off ? 'opacity:.45' : ''), (used ? '✓ ' : '') + name));   // for added ones ✕ right after the name
         if (off) r.title = 'Turned off after an error';
         if (!used && !off && open_()) {
             r.onmouseenter = () => r.style.background = 'var(--hover)';
@@ -202,7 +202,7 @@
             lock.id = 'u1lab-locked';
             card.append(lock);
         }
-        if (justAdded().includes(state.current)) sessionStorage.removeItem(ADDED);     // już wybrany (ekran lub strona): podpowiedź znika
+        if (justAdded().includes(state.current)) sessionStorage.removeItem(ADDED);     // already selected (screen or page): hint disappears
         const fresh = state.failed ? [] : justAdded().filter(c => state.added.some(x => x[0] === c));
         if (fresh.length) card.append(el('div', 'margin-top:8px;font-size:14px;font-weight:600;color:var(--success)',
             `✓ ${fresh.map(label).join(', ')} added. To switch to it, pick it on the touchscreen (no restart) or click it in the list here (the printer restarts).`));
@@ -217,7 +217,7 @@
         if (open_() && state.added.length) foot.append(el('span', 'color:var(--warning)', '← ✕ remove added language'));
         foot.append(el('span', 'flex:1'));
         if (!open_()) {
-            /* bez dodawania, dopóki ekran startuje albo trwa druk */
+            /* no adding while the screen is starting or a print is running */
         } else if (state.added.length < LIMIT) {
             const input = el('input', 'display:none');
             input.type = 'file'; input.accept = '.bin'; input.id = 'u1lab-file';
@@ -244,12 +244,12 @@
             card.style.display = '';
             render();
             clearTimeout(retry);
-            if (!open_()) retry = setTimeout(load, 5000);     // odblokuje się samo po starcie ekranu lub po wydruku
+            if (!open_()) retry = setTimeout(load, 5000);     // unlocks by itself after the screen starts or the print ends
         } catch (e) { card.style.display = 'none'; }
     }
 
-    // Zmiana języka na ekranie drukarki: co 3 s czytam tylko plik ustawień ekranu (lekki, z Moonrakera);
-    // pełne odświeżenie dopiero, gdy język się różni. Nie sprawdzam w tle ani w trakcie restartu.
+    // Language changed on the printer screen: every 3 s read only the screen settings file (small, via Moonraker);
+    // full refresh only when the language differs. No checks in a background tab or during a restart.
     async function followScreen() {
         if (!state || document.hidden || watching) return;
         try {
@@ -257,7 +257,7 @@
             if (!resp.ok) return;
             const now = /"language"\s*:\s*"([^"]*)"/.exec(await resp.text());
             if (now && now[1] !== state.current) await load();
-        } catch (e) { /* drukarka chwilowo nie odpowiada: spróbuję za 3 s */ }
+        } catch (e) { /* printer not responding for now: retry in 3 s */ }
     }
     setInterval(followScreen, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !watching) load(); });

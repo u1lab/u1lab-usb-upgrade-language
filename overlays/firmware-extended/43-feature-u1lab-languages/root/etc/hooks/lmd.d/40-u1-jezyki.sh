@@ -1,10 +1,10 @@
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-# u1lab: dodatkowe języki z plików językowych. Dołączane przez S90lmd paxx (bez "exit").
-# /usr/bin/gui zostaje oryginalny: biblioteka dopisuje się do LD_PRELOAD obok bibliotek paxx.
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+# u1lab: extra languages from language files. Sourced by the paxx S90lmd (no "exit").
+# /usr/bin/gui stays original: the library is added to LD_PRELOAD next to the paxx libraries.
 U1D=/userdata/u1lab/wbudowany; U1J=/userdata/u1lab/jezyki; U1R=/home/lava/resource
 U1ID=@ID@
-# Zwykłe wyłączanie (np. restart ze strony) przed końcem sprawdzania nie jest awarią: potwierdzam start,
-# gdy działa jeden ekran, ma załadowaną bibliotekę i żyje co najmniej 30 s (pętla awarii tego nie spełni).
+# A normal shutdown (e.g. restart from the web page) before the check ends is not a failure: the start is confirmed
+# when one screen process runs with the library loaded for at least 30 s (a crash loop cannot satisfy this).
 if [ "$1" = stop ] && [ -f $U1D/proba ]; then
     U1P="$(pidof gui)"
     if [ -n "$U1P" ] && [ "$(echo $U1P | wc -w)" = 1 ] && grep -q u1lang /proc/$U1P/maps 2>/dev/null &&
@@ -14,20 +14,20 @@ if [ "$1" = stop ] && [ -f $U1D/proba ]; then
     unset U1P
 fi
 if [ "$1" = start ] && mkdir -p $U1D 2>/dev/null; then
-    if [ "$(cat $U1D/wersja 2>/dev/null)" != "$U1ID" ]; then   # nowy firmware: stare znaczniki nieważne
+    if [ "$(cat $U1D/wersja 2>/dev/null)" != "$U1ID" ]; then   # new firmware: old markers are void
         rm -f $U1D/proba $U1D/wylaczony-po-bledzie; echo "$U1ID" > $U1D/wersja
     fi
     if [ -f $U1D/wylaczony ] || [ -f $U1D/wylaczony-po-bledzie ] || [ ! -s $U1J/lista.txt ]; then
         :
-    elif grep -q " /usr/bin/gui " /proc/mounts; then           # inny program ekranu (np. HelixScreen)
+    elif grep -q " /usr/bin/gui " /proc/mounts; then           # another screen program (e.g. HelixScreen)
         echo "$(date) ekran podmieniony: pomijam dodatek" >> $U1D/dziennik.log
-    elif [ -f $U1D/proba ]; then                               # poprzedni start niepotwierdzony
+    elif [ -f $U1D/proba ]; then                               # previous start not confirmed
         mv -f $U1D/proba $U1D/wylaczony-po-bledzie; sync
         echo "$(date) wyłączam dodatek: poprzedni start niepotwierdzony" >> $U1D/dziennik.log
-    elif : > $U1D/proba; then                                  # bez zapisu znacznika nie ładuję
+    elif : > $U1D/proba; then                                  # do not load if the marker cannot be written
         sync
         U1T="$(printf '\t')"
-        while IFS="$U1T" read -r U1K U1N; do                   # pliki języków na swoje miejsce
+        while IFS="$U1T" read -r U1K U1N; do                   # put the language files in place
             case "$U1K" in [a-z][a-z]-[A-Z][A-Z]) ;; *) continue ;; esac
             for U1F in "locales/$U1K.json" "text/exception_$U1K.json"; do
                 [ -f "$U1J/$U1F" ] && cp "$U1J/$U1F" "$U1R/$U1F" && chown lava:lava "$U1R/$U1F" && chmod 644 "$U1R/$U1F"

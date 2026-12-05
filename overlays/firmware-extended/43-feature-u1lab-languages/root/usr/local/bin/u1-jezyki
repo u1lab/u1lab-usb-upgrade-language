@@ -1,6 +1,6 @@
 #!/bin/sh
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-# Dodatkowe języki: u1-jezyki [stan|wlacz|wylacz|usun <kod>]. Zmiany działają po restarcie drukarki.
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+# Extra languages: u1-jezyki [stan|wlacz|wylacz|usun <kod>]. Changes apply after a printer restart.
 D=/userdata/u1lab/wbudowany
 case "${1:-stan}" in
 stan)   if [ -f $D/wylaczony ]; then echo "wyłączony"; elif [ -f $D/wylaczony-po-bledzie ]; then echo "wyłączony po błędzie"; else echo "włączony"; fi

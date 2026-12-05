@@ -1,5 +1,5 @@
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-# U1LAB: dane i operacje karty „Touchscreen Language” (u1lab-jezyki.js). Wpisy ukryte w zwykłym widoku.
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+# U1LAB: data and actions of the “Touchscreen Language” card (u1lab-jezyki.js). Entries hidden in the normal view.
 
 status:
   u1lab_languages:
@@ -10,7 +10,7 @@ status:
         cmd: /usr/local/bin/u1-strona-jezyki stan
 
 settings:
-  web:                      # istniejąca grupa paxx, żeby ukryty wpis nie dawał pustego nagłówka
+  web:                      # existing paxx group, so a hidden entry does not leave an empty heading
     items:
       u1lab-language:
         label: Touchscreen Language

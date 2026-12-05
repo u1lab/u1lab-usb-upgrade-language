@@ -1,5 +1,5 @@
-/* U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB */
-/* Generator dodatkowych pozycji menu języków, gui 2.1.2.159. */
+/* U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB */
+/* Generator of the extra language menu entries, gui 2.1.2.159. */
 #include <stdint.h>
 #include <string.h>
 #define U1_SEG (-2097152L)

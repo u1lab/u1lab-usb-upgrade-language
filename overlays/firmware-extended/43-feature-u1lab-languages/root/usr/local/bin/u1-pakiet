@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-"""Pliki językowe U1: u1-pakiet rozpoznaj|instaluj <plik>, u1-pakiet lista, u1-pakiet usun <kod>.
-Plik językowy zawiera wyłącznie dane (JSON); nic z niego nie jest uruchamiane."""
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+"""U1 language files: u1-pakiet rozpoznaj|instaluj <plik>, u1-pakiet lista, u1-pakiet usun <kod>.
+A language file contains data only (JSON); nothing in it is executed."""
 import hashlib, io, json, os, re, shutil, sys, tarfile, tempfile
 sys.dont_write_bytecode = True
 _tu = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [_tu, os.path.dirname(_tu)]
@@ -10,13 +10,13 @@ BAZA = os.environ.get("U1_BAZA", "/userdata/u1lab/jezyki")
 MAGIC = b"U1LANG1\n"
 FABRYCZNE = {"en-GB", "zh-CN", "zh-TW", "ru-RU", "de-DE", "he-IL", "fr-FR", "tr-TR", "es-ES"}
 MAX_JEZ, MAX_PLIK, MAX_PAKIET = 2, 1 << 20, 8 << 20
-WZORZEC = os.environ.get("U1_WZORZEC", "/home/lava/resource")      # angielski wzorzec i czcionki ekranu
+WZORZEC = os.environ.get("U1_WZORZEC", "/home/lava/resource")      # English reference and screen fonts
 
 class Zly(Exception): pass
 ZLY_PLIK = "wrong or damaged language file"
 
 def offset_danych(f):
-    """Dane zaczynają się zaraz po nagłówku upfile; znacznik musi być w pierwszych 4 KB."""
+    """Data starts right after the upfile header; the marker must be within the first 4 KB."""
     f.seek(0); glowa = f.read(4096); i = glowa.find(MAGIC)
     if i < 0: raise Zly("this is not a language file")
     return i
@@ -24,7 +24,7 @@ def offset_danych(f):
 def czytaj(sciezka):
     with open(sciezka, "rb") as f:
         i = offset_danych(f); f.seek(i + len(MAGIC))
-        naglowek = f.read(74)          # 8 znaków długości, spacja, 64 znaki sha256, nowa linia
+        naglowek = f.read(74)          # 8 characters of length, space, 64 characters of sha256, newline
         m = re.fullmatch(rb"([0-9]{8}) ([0-9a-f]{64})\n", naglowek)
         if not m or not 0 < int(m[1]) <= MAX_PAKIET: raise Zly("damaged file header")
         dane = f.read(int(m[1]))
@@ -58,7 +58,7 @@ def lista():
     except FileNotFoundError: return []
 
 def zapisz(jez, pliki, usun=()):
-    """Buduje nowy katalog obok i podmienia go jednym ruchem; stare języki zostają (poza usuwanymi)."""
+    """Builds a new directory alongside and swaps it in at once; old languages stay (except removed ones)."""
     stare = dict(lista()); nowe = {k: v for k, v in stare.items() if k not in usun}; nowe.update(dict(jez))
     if jez and len(nowe) > MAX_JEZ: raise Zly(f"at most {MAX_JEZ} added languages, remove one first")
     tmp, old = BAZA + ".nowy", BAZA + ".stary"
@@ -75,7 +75,7 @@ def zapisz(jez, pliki, usun=()):
     os.rename(tmp, BAZA); shutil.rmtree(old, ignore_errors=True); os.sync()
 
 def sprawdz_tresc(jez, pliki):
-    """Porównanie z angielskim wzorcem drukarki. Bez sprawdzianu albo wzorca nic nie instaluję."""
+    """Compare with the printer's English reference. Without the checker or the reference nothing is installed."""
     try: from sprawdz_jezyk import sprawdz
     except ImportError: raise Zly("translation check is missing, nothing installed")
     for kod, _ in jez:

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-"""U1LAB: sprawdzian tłumaczenia względem angielskiego wzorca. Zły język = nie powstaje plik .bin.
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+"""U1LAB: checks a translation against the English reference. A bad language = no .bin file is made.
   sprawdz_jezyk.py <kod> <katalog z <kod>.json i exception_<kod>.json>
-Wzorzec: katalog `resource` firmware (locales/, text/, font/) w zmiennej U1_WZORZEC."""
+Reference: the firmware `resource` directory (locales/, text/, font/) given in U1_WZORZEC."""
 import json, math, os, re, struct, sys, unicodedata
 from pathlib import Path
 DOMYSLNY = Path(__file__).resolve().parents[1] / "paxx-dodatkowe-jezyki/paxx-258e4ac-linux2/rootfs/home/lava/resource"
-# Znaczniki muszą być 1:1 z angielskim (te same, tyle samo, w tej samej kolejności).
+# Placeholders must match the English ones exactly (same ones, same count, same order).
 ZNACZNIKI = re.compile(r"%[-+#0]*\d*(?:\.\d+)?[sdifuxXlc%]|\{[^{}]*\}|\$\{?\w+\}?|[_\[\]<>]")
 ADRESY = re.compile(r"(?i)(?:https?://|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.]+[\w]|\b[\w-]+\.(?:com|net|org|pl|io|ru|cn)\b")
 
-def limit(angielski): return math.ceil(len(angielski) * 1.5) + 15     # kilka znaków na tłumaczenie, bez litanii
+def limit(angielski): return math.ceil(len(angielski) * 1.5) + 15     # some extra room for a translation, but no essays
 
 def odstepy(s):
-    """(na początku, na końcu, najdłuższy ciąg) - spacje i inne odstępy poza łamaniem linii."""
+    """(leading, trailing, longest run) - spaces and other whitespace except line breaks."""
     return (len(re.match(r"[^\S\n]*", s)[0]), len(re.search(r"[^\S\n]*$", s)[0]), max(map(len, re.findall(r"[^\S\n]+", s)), default=0))
 
 def znaki_czcionki(plik):
@@ -59,13 +59,13 @@ def porownaj(wz, t, sciezka, czcionka, bledy):
     elif isinstance(wz, str):
         if len(t) > limit(wz): bledy.append(f"{gdzie}: za długi napis ({len(t)} znaków, wolno {limit(wz)})"); return
         if wz.strip() and not t.strip(): bledy.append(f"{gdzie}: pusty napis, a angielski nie jest pusty"); return
-        poz, kon, ciag = odstepy(t); wpoz, wkon, wciag = odstepy(wz)    # spacje nie mogą wypychać tekstu z przycisku
+        poz, kon, ciag = odstepy(t); wpoz, wkon, wciag = odstepy(wz)    # spaces must not push text out of a button
         if poz > wpoz or kon > wkon: bledy.append(f"{gdzie}: spacje na początku lub końcu, których nie ma w angielskim")
         elif ciag > max(1, wciag): bledy.append(f"{gdzie}: za dużo spacji obok siebie ({ciag})")
         if ZNACZNIKI.findall(t) != ZNACZNIKI.findall(wz): bledy.append(f"{gdzie}: znaczniki inne niż w angielskim {ZNACZNIKI.findall(wz)} -> {ZNACZNIKI.findall(t)}")
         if sorted(ADRESY.findall(t)) != sorted(ADRESY.findall(wz)): bledy.append(f"{gdzie}: adresy e-mail lub stron inne niż w angielskim")
         if any(unicodedata.category(c)[0] == "C" and c != "\n" for c in t): bledy.append(f"{gdzie}: znak sterujący")
-        # fabryczne języki mają w długich tekstach do ok. 27% więcej linii niż angielski
+        # factory languages use up to about 27% more lines than English in long texts
         if t.count("\n") > wz.count("\n") + max(1, math.ceil(wz.count("\n") * 0.3)): bledy.append(f"{gdzie}: za dużo łamań linii")
         brak = sorted({c for c in t if c != "\n" and unicodedata.category(c)[0] != "C" and ord(c) not in czcionka and c not in wz})
         if brak: bledy.append(f"{gdzie}: czcionka ekranu nie ma znaków: {' '.join(brak[:8])}")

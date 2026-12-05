@@ -1,6 +1,6 @@
-/* U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB */
-/* Snapmaker U1: dodatkowe języki w menu bez zmiany pliku /usr/bin/gui.
- * Biblioteka ładowana przez LD_PRELOAD; zmienia program TYLKO w pamięci, po sprawdzeniu każdego miejsca. */
+/* U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB */
+/* Snapmaker U1: extra languages in the menu without changing the /usr/bin/gui file.
+ * Library loaded with LD_PRELOAD; patches the program ONLY in memory, after checking every location. */
 #define _GNU_SOURCE
 #include <link.h>
 #include <string.h>
@@ -23,7 +23,7 @@ static void say(const char *s) {
 static int first(struct dl_phdr_info *i, size_t s, void *out) { (void)s; *(unsigned long *)out = i->dlpi_addr; return 1; }
 
 #define ME "/usr/local/lib/u1lang.so"
-static void forget_me(void) {                     /* usuwa z LD_PRELOAD tylko nasz wpis (paxx ma tam swoje) */
+static void forget_me(void) {                     /* removes only our entry from LD_PRELOAD (paxx has its own there) */
     const char *v = getenv("LD_PRELOAD");
     if (!v) return;
     char *in = strdup(v), *out = calloc(1, strlen(v) + 1), *save = 0;
@@ -42,7 +42,7 @@ static int builtin(const char *c) {
 }
 static int low(char c) { return c >= 'a' && c <= 'z'; }
 static int up(char c) { return c >= 'A' && c <= 'Z'; }
-static int read_list(struct u1_lang *l) {           /* wiersze: kod<TAB>nazwa; błędne pomijam */
+static int read_list(struct u1_lang *l) {           /* lines: code<TAB>name; invalid ones are skipped */
     FILE *f = fopen(LISTA, "r"); if (!f) return 0;
     char line[128]; int n = 0;
     while (n < U1_MAX_LANGS && fgets(line, sizeof line, f)) {
@@ -63,7 +63,7 @@ __attribute__((constructor)) static void u1lang_init(void) {
     if (n < 0) return;
     exe[n] = 0;
     if (strcmp(exe, "/usr/bin/gui") != 0) return;
-    forget_me();                                  /* programy uruchamiane przez ekran nie dziedziczą dodatku; cudze wpisy zostają */
+    forget_me();                                  /* programs started by the screen do not inherit the add-on; other entries stay */
 #ifdef U1_BREAK
     say("TEST: celowa awaria"); abort();
 #endif
@@ -85,7 +85,7 @@ __attribute__((constructor)) static void u1lang_init(void) {
     memcpy(m, menu.blob, menu.blob_len);
     if (mprotect(m, len, PROT_READ | PROT_EXEC) != 0) { munmap(m, len); say("mprotect dodatku: nic nie zmieniam"); return; }
     __builtin___clear_cache(m, m + menu.blob_len);
-    for (unsigned i = 0; i < U1_NHOOKS; i++) {            /* najpierw uprawnienia dla wszystkich stron, potem zapis */
+    for (unsigned i = 0; i < U1_NHOOKS; i++) {            /* permissions for all pages first, then write */
         char *p = (char *)((base + menu.hooks[i].at) & ~(unsigned long)(page - 1));
         if (mprotect(p, page, PROT_READ | PROT_WRITE | PROT_EXEC) != 0) { say("mprotect programu: nic nie zmieniam"); return; }
     }

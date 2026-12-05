@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
-"""U1LAB: języki dla karty na stronie. u1-strona-jezyki stan|obecny|uzyj <kod>|usun <kod>|usun-wszystkie|wlacz|wolna"""
+# U1LAB · Snapmaker U1 screen languages from a USB stick · (c) 2026 U1LAB
+"""U1LAB: languages for the web page card. u1-strona-jezyki stan|obecny|uzyj <kod>|usun <kod>|usun-wszystkie|wlacz|wolna"""
 import json, os, re, subprocess, sys, urllib.request
 
 BAZA = os.environ.get("U1_BAZA", "/userdata/u1lab/jezyki")
@@ -29,7 +29,7 @@ def obecny():
     except OSError: return ""
 
 def wiek_ekranu():
-    """Sekundy działania jedynego procesu ekranu; None, gdy go nie ma albo jest ich kilka."""
+    """Seconds the only screen process has been running; None if there is none or more than one."""
     if "U1_WIEK" in os.environ: return int(os.environ["U1_WIEK"]) if os.environ["U1_WIEK"] else None
     pidy = subprocess.run(["pidof", "gui"], capture_output=True, text=True).stdout.split()
     if len(pidy) != 1: return None
@@ -39,7 +39,7 @@ def wiek_ekranu():
     except (OSError, ValueError, IndexError): return None
 
 def gotowy():
-    """Restart przed potwierdzeniem startu wyłącza dodatek, więc czekam, aż ekran pożyje (hak wymaga 30 s)."""
+    """A restart before the start is confirmed disables the add-on, so wait until the screen has run (the hook needs 30 s)."""
     if not os.path.exists(PROBA): return True
     w = wiek_ekranu(); return w is not None and w >= 35
 
@@ -49,8 +49,8 @@ def start_id():
     except OSError: return ""
 
 def zajety():
-    """"" = można zmieniać; "printing" = druk lub pauza; "unknown" = nie da się sprawdzić (wtedy też nie zmieniam).
-    Gdy Klipper nie jest gotowy, druku nie ma."""
+    """"" = changes allowed; "printing" = printing or paused; "unknown" = cannot tell (no changes then either).
+    If Klipper is not ready, there is no print."""
     def pytaj(sciezka):
         with urllib.request.urlopen(MOONRAKER + sciezka, timeout=4) as r: return json.load(r)["result"]
     try:
@@ -60,7 +60,7 @@ def zajety():
     return "printing" if druk in ("printing", "paused") else ""
 
 def ustaw(kod):
-    """Zmienia tylko wartość "language"; kopia obok, podmiana jednym ruchem, właściciel i prawa zostają."""
+    """Changes only the "language" value; written alongside and swapped in at once, owner and mode are kept."""
     with open(GUI, encoding="utf-8") as f: s = f.read()
     if len(WZOR.findall(s)) != 1: raise SystemExit("ERROR: unexpected screen settings file, nothing changed")
     n = WZOR.sub(lambda m: f'{m[1]}"{kod}"', s)
@@ -81,7 +81,7 @@ def main(a):
         powod = zajety()
         if powod: print(ODMOWY[powod]); return 1
         if a == ["wolna"]: return 0
-    if a == ["wlacz"]:             # ponowna próba po błędzie; ręcznego wyłączenia (u1-jezyki wylacz) nie ruszam
+    if a == ["wlacz"]:             # retry after a failure; a manual disable (u1-jezyki wylacz) is left alone
         if not os.path.exists(BLAD): print("ERROR: added languages are not turned off after an error"); return 1
         for f in (PROBA, BLAD):
             if os.path.exists(f): os.remove(f)
