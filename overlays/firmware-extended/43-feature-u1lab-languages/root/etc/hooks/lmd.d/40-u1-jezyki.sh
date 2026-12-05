@@ -3,6 +3,16 @@
 # /usr/bin/gui zostaje oryginalny: biblioteka dopisuje się do LD_PRELOAD obok bibliotek paxx.
 U1D=/userdata/u1lab/wbudowany; U1J=/userdata/u1lab/jezyki; U1R=/home/lava/resource
 U1ID=@ID@
+# Zwykłe wyłączanie (np. restart ze strony) przed końcem sprawdzania nie jest awarią: potwierdzam start,
+# gdy działa jeden ekran, ma załadowaną bibliotekę i żyje co najmniej 30 s (pętla awarii tego nie spełni).
+if [ "$1" = stop ] && [ -f $U1D/proba ]; then
+    U1P="$(pidof gui)"
+    if [ -n "$U1P" ] && [ "$(echo $U1P | wc -w)" = 1 ] && grep -q u1lang /proc/$U1P/maps 2>/dev/null &&
+       [ "$(awk -v s="$(awk '{print $22}' /proc/$U1P/stat)" '{print int($1 - s/100)}' /proc/uptime)" -ge 30 ]; then
+        rm -f $U1D/proba; sync; echo "$(date) ekran działał przy wyłączaniu" >> $U1D/dziennik.log
+    fi
+    unset U1P
+fi
 if [ "$1" = start ] && mkdir -p $U1D 2>/dev/null; then
     if [ "$(cat $U1D/wersja 2>/dev/null)" != "$U1ID" ]; then   # nowy firmware: stare znaczniki nieważne
         rm -f $U1D/proba $U1D/wylaczony-po-bledzie; echo "$U1ID" > $U1D/wersja

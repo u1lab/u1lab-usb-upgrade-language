@@ -20,8 +20,8 @@ build script, library source).
 
 ## Summary
 Adds new rows to **Settings > Language** on the stock touchscreen UI, below the 9 factory languages. A language is a
-small data file installed through the normal **Local Update** menu. Nothing is replaced and nothing is flashed when a
-language is installed.
+small data file installed through the normal **Local Update** menu or from the printer's **firmware-config web page**.
+Nothing is replaced and nothing is flashed when a language is installed.
 
 ## `/usr/bin/gui` is not modified on disk
 The file stays original (gui 2.1.2.159, md5 `a9d14b16073a4f57cb0b727c85af82d0`, 6563736 bytes). The language list is
@@ -49,6 +49,10 @@ differs, it changes nothing and the factory menu is shown.
 | `/home/lava/bin/systemUpgrade.sh` | patched: a language file is installed and the script exits before any destructive step |
 | `/usr/local/bin/u1-pakiet` | new: recognises, validates and installs language files |
 | `/usr/local/bin/u1-jezyki` | new: SSH helper (status / enable / disable / remove) |
+| `/usr/local/bin/sprawdz_jezyk.py` | new: translation check against the printer's English strings and fonts |
+| `/usr/local/bin/u1-strona-jezyki` | new: back end of the web card (state, change, remove, busy while printing) |
+| `firmware-config/functions/31_u1lab_languages.yaml`, `html/u1lab-jezyki.js` | new: the web card |
+| `firmware-config/functions/30_upgrade.yaml`, `html/index.html` | patched: language files are accepted despite the minimum upload size; the card is loaded |
 | `/usr/local/lib/u1lang.so` | new: the library described above |
 | `/etc/hooks/lmd.d/40-u1-jezyki.sh` | new: copies language files, preloads the library, watchdog |
 
@@ -57,31 +61,45 @@ differs, it changes nothing and the factory menu is shown.
 - Nothing in the file is executed. SHA-256 check, strict file list, no links or paths outside, size limits.
 - The MD5 of the first entry is wrong on purpose, so firmware without this feature aborts at unpack and flashes
   nothing (as with any broken upgrade file, it has already stopped Klipper and removed `/oem/.debug` by then).
-- Up to 6 added languages.
+- Up to 2 added languages.
+- After a firmware update to another build with this add-on, the added languages and the chosen language stay.
+- Every file is checked on the printer before installation (all strings present, none empty, no changed addresses,
+  characters available in the screen fonts). A file that fails is not installed.
+- Installing, changing and removing languages is refused while a print is in progress.
 
 ## Safety
 - If a single stable `gui` process is not seen within about 3.5 minutes after boot, the add-on disables itself and the
   printer reboots to the factory menu.
 - It does nothing when `/usr/bin/gui` is bind-mounted (HelixScreen).
-- Known limitation: any reboot or power-off during that window, even an intentional one, disables the add-on on
-  the next start. Installing a language file again re-enables it.
+- A normal shutdown or restart during that window does not disable the add-on if one screen process with the library
+  has been running for at least 30 seconds. A power cut during the window can still disable it; installing a language
+  file again re-enables it.
 
 ## Maintenance
 The offsets belong to this `gui` build. A new `gui` needs new offsets; until then the factory menu is shown.
 
 ## Tested
 Base: paxx12 `develop-258e4ac`.
-Code comments and on-printer messages are currently in Polish; they can be translated to English on request.
+On-printer messages are in English. Code comments are currently in Polish; they can be translated on request.
+
+The items below describe the first version (v1). Later versions are listed under *Later versions*.
 - **Real U1:** flashed from USB, Polish installed through Local Update, menu entry present, watchdog confirmed the
   start, a print was started.
 - **Emulator:** other languages, several installs, recovery from a broken library, rejection on original firmware.
-- **Not tested:** HelixScreen, removal from the screen menu (SSH only).
+- **Not tested:** HelixScreen, removal from the screen menu (web page or SSH only).
+
+### Later versions
+- The overlay applied to `develop-8e851cf` reproduces the files of the build tested below (the library and the patched
+  files are identical; the others differ only in the copyright line and the build id).
+- **Real U1:** the `develop-8e851cf` build with this overlay was tested on the printer.
+- **Emulator**, `develop-8e851cf`: web page and Local Update installs, rejection of bad files, limit of 2,
+  refusal during a print, recovery from a broken library (Polish, Czech, Italian).
 
 No Snapmaker firmware files are included in this repository.
 
 ## Building
 Copy the overlay into a paxx12 `SnapmakerU1-Extended-Firmware` checkout and build the extended profile with it.
-So far the overlay steps (patches, root files, scripts) were run on the `develop-258e4ac` image; a full run of
+So far the overlay steps (patches, root files, scripts) were run on the `develop-258e4ac` and `develop-8e851cf` images; a full run of
 `create_firmware.sh` has not been tested yet. No firmware image is distributed here.
 
 ## How it started and how it developed

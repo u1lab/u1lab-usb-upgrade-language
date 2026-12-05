@@ -1,12 +1,18 @@
 --- a/systemUpgrade.sh
 +++ b/systemUpgrade.sh
-@@ -915,6 +915,24 @@
+@@ -915,6 +915,30 @@
  			log_file_path=$(get_log_file_path $LOG_FILE_DIR $LOG_FILE_SUFFIX)
  			[ -f "$log_file_path" ] && rm -f "$log_file_path"
  			exec > >(tee "$log_file_path") 2>&1
-+# U1LAB · języki ekranu Snapmaker U1 z pendrive'a · (c) 2026 U1LAB
 +			# u1lab: plik językowy (nie firmware) tylko instaluję; nic nie jest flashowane ani usuwane
 +			if /usr/local/bin/u1-pakiet rozpoznaj "$firmware" 2>/dev/null; then
++				case "$firmware" in   # ze strony: bez postępu na ekranie (inaczej Klipper wypisuje na dole "Changed main state")
++				/userdata/web_upgrade.bin|/userdata/url_upgrade.bin) NOTIFICATION_ENABLE=No ;;
++				esac
++				if ! /usr/local/bin/u1-strona-jezyki wolna; then   # druk w toku: bez instalacji i bez restartu
++					notify_failed_via_mqtt "CHECK" ""
++					safe_exit 2
++				fi
 +				notify_progress_via_mqtt 10 ""
 +				sleep 2
 +				if /usr/local/bin/u1-pakiet instaluj "$firmware"; then
