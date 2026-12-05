@@ -8,6 +8,8 @@ The factory languages stay. By **U1LAB**.
 | ![Language files in Local Update](media/4-local-update.png) | ![New entry in the language menu](media/1-language-menu.png) |
 | ![Home screen in Polish](media/2-home-polish.png) | ![Several added languages](media/3-menu-several.png) |
 
+<sub>Screenshots and demo video show the first version, which allowed more added languages; the limit is now 2.</sub>
+
 **[Demo video](media/u1lab-usb-languages-demo.mp4)** · **[Make a language file](https://u1lab.github.io/u1lab-usb-upgrade-language/)** ·
 **[Polish example](docs/examples/pl-PL)**
 
@@ -123,7 +125,7 @@ So far the overlay steps (patches, root files, scripts) were run on the `develop
 | 14 | Build v4: stricter translation check, clearer messages (emulator) |
 | 15 | Information added: language files survive firmware updates (real U1 v1 to v2; simulated v2 to v4) |
 
-<sub>Builds v1 to v4 are development builds and are not published.</sub>
+<sub>Builds v1 to v4 are development builds.</sub>
 
 ## Licence
 GPL-3.0-or-later (see `LICENSE`). (c) 2026 U1LAB
